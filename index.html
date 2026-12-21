@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50/30/20 Budget Calculator: Free, Instant, No Sign-up</title>
+<meta name="description" content="Free 50/30/20 budget calculator. Enter your take-home pay and see how much to spend on needs, wants and savings each month, week and year. Plus a savings goal timer.">
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f8f7;--card:#fff;--g:#2f6f5e;--g2:#7fb3a3;--g3:#cfe3dc;--warm:#e8a87c}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+  main{max-width:880px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:clamp(26px,4vw,38px);margin:0 0 6px;letter-spacing:-.02em}
+  .lead{color:var(--muted);margin:0 0 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .row>div{flex:1 1 180px}
+  input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cbd5d1;border-radius:9px;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--g2);border-color:var(--g)}
+  .money{position:relative}.money span{position:absolute;left:12px;top:10px;color:var(--muted)}.money input{padding-left:26px}
+  .split{display:grid;grid-template-columns:220px 1fr;gap:26px;align-items:center}
+  @media(max-width:640px){.split{grid-template-columns:1fr}.donut{margin:0 auto}}
+  .donut{width:220px;height:220px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:middle}
+  .tip{font-size:14px;color:var(--muted);margin:14px 0 0}
+  .big{font-size:28px;font-weight:700;color:var(--g)}
+  .cta{display:none;background:var(--g);color:#fff;border:0}
+  .cta a{display:inline-block;margin-top:10px;background:#fff;color:var(--g);font-weight:700;padding:10px 16px;border-radius:9px;text-decoration:none}
+  details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+  <h1>50/30/20 Budget Calculator</h1>
+  <p class="lead">Enter your monthly take-home pay to see how much to spend on needs, wants and savings. Everything runs in your browser and nothing is sent anywhere.</p>
+
+  <section class="card">
+    <div class="row">
+      <div><label for="inc">Take-home pay</label><div class="money"><span>$</span><input id="inc" type="number" min="0" step="50" value="4000" inputmode="decimal"></div></div>
+      <div><label for="per">Paid</label><select id="per"><option value="12">Monthly</option><option value="26">Every 2 weeks</option><option value="52">Weekly</option><option value="1">Yearly</option></select></div>
+      <div><label for="rule">Rule</label><select id="rule">
+        <option value="50,30,20">50 / 30 / 20 (classic)</option>
+        <option value="60,20,20">60 / 20 / 20 (high cost of living)</option>
+        <option value="70,20,10">70 / 20 / 10 (tight budget)</option>
+        <option value="40,30,30">40 / 30 / 30 (aggressive saver)</option>
+      </select></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="split">
+      <svg class="donut" viewBox="0 0 42 42" id="donut" role="img" aria-label="Budget split chart"></svg>
+      <table>
+        <thead><tr><th>Category</th><th>%</th><th>Monthly</th><th>Weekly</th><th>Yearly</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <details><summary>What counts as needs, wants and savings?</summary>
+      <p class="tip"><b>Needs:</b> rent or mortgage, utilities, groceries, insurance, transport to work, minimum debt payments.<br>
+      <b>Wants:</b> eating out, streaming, hobbies, shopping, travel, upgrades.<br>
+      <b>Savings &amp; debt:</b> emergency fund, retirement, investing, and any debt payments above the minimum.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 12px;font-size:20px">Savings goal timer</h2>
+    <div class="row">
+      <div><label for="goal">Goal amount</label><div class="money"><span>$</span><input id="goal" type="number" min="0" step="100" value="5000" inputmode="decimal"></div></div>
+      <div><label for="have">Already saved</label><div class="money"><span>$</span><input id="have" type="number" min="0" step="100" value="500" inputmode="decimal"></div></div>
+      <div><label for="mo">Saving per month</label><div class="money"><span>$</span><input id="mo" type="number" min="0" step="25" inputmode="decimal"></div></div>
+    </div>
+    <p style="margin:18px 0 0">You'll reach your goal in <span class="big" id="eta">–</span></p>
+    <p class="tip" id="etaDate"></p>
+  </section>
+
+  <section class="card cta" id="cta">
+    <h2 style="margin:0 0 6px;font-size:20px">Track every dollar all year</h2>
+    <p style="margin:0;opacity:.9">A ready-made budget spreadsheet for Excel &amp; Google Sheets, with an automatic dashboard, budget vs actual, savings goals and debt payoff.</p>
+    <a id="ctaLink" href="#" target="_blank" rel="noopener">Get the Budget Planner →</a>
+  </section>
+
+  <footer>Free tool. No ads, no tracking, no sign-up. For general budgeting guidance only. It isn't financial advice.</footer>
+</main>
+<script>
+// Set this to the store page once the paid planner is listed; the card stays hidden while empty.
+const STORE_URL = "";
+if (STORE_URL) { document.getElementById("cta").style.display = "block"; document.getElementById("ctaLink").href = STORE_URL; }
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const COLORS = ["#2f6f5e", "#e8a87c", "#7fb3a3"], NAMES = ["Needs", "Wants", "Savings & debt"];
+let savingsMonthly = 0, moTouched = false;
+
+function render() {
+  const yearly = Math.max(0, +$("inc").value || 0) * +$("per").value;
+  const monthly = yearly / 12, pcts = $("rule").value.split(",").map(Number);
+  $("tb").innerHTML = pcts.map((p, i) => {
+    const m = monthly * p / 100;
+    return `<tr><td><span class="dot" style="background:${COLORS[i]}"></span>${NAMES[i]}</td><td>${p}%</td><td><b>${fmt(m)}</b></td><td>${fmt(m * 12 / 52)}</td><td>${fmt(m * 12)}</td></tr>`;
+  }).join("") + `<tr><td><b>Total</b></td><td>100%</td><td><b>${fmt(monthly)}</b></td><td>${fmt(yearly / 52)}</td><td>${fmt(yearly)}</td></tr>`;
+  // donut
+  let off = 25, svg = '<circle cx="21" cy="21" r="15.915" fill="none" stroke="#eef2f0" stroke-width="6"/>';
+  pcts.forEach((p, i) => {
+    svg += `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${COLORS[i]}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${off}"/>`;
+    off -= p;
+  });
+  svg += `<text x="21" y="20.5" text-anchor="middle" font-size="4.2" font-weight="700" fill="#1f2937">${fmt(monthly)}</text><text x="21" y="25" text-anchor="middle" font-size="2.6" fill="#6b7280">per month</text>`;
+  $("donut").innerHTML = svg;
+  savingsMonthly = Math.round(monthly * pcts[2] / 100);
+  if (!moTouched) $("mo").value = savingsMonthly;
+  goal();
+}
+function goal() {
+  const need = Math.max(0, (+$("goal").value || 0) - (+$("have").value || 0)), per = +$("mo").value || 0;
+  if (need === 0) { $("eta").textContent = "0 months 🎉"; $("etaDate").textContent = "You're already there."; return; }
+  if (per <= 0) { $("eta").textContent = "–"; $("etaDate").textContent = "Enter how much you can save each month."; return; }
+  const months = Math.ceil(need / per), d = new Date(); d.setMonth(d.getMonth() + months);
+  const y = Math.floor(months / 12), m = months % 12;
+  $("eta").textContent = (y ? `${y} yr${y > 1 ? "s" : ""} ` : "") + (m || !y ? `${m} mo` : "");
+  $("etaDate").textContent = `Around ${d.toLocaleDateString(undefined, { month: "long", year: "numeric" })}, saving ${fmt(per)} a month.`;
+}
+["inc", "per", "rule"].forEach(id => $(id).addEventListener("input", render));
+["goal", "have"].forEach(id => $(id).addEventListener("input", goal));
+$("mo").addEventListener("input", () => { moTouched = true; goal(); });
+render();
+</script>
+</body>
+</html>
